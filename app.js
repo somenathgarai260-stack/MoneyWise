@@ -10,7 +10,7 @@ function persist(){localStorage.setItem(STORAGE_KEY,JSON.stringify(entries));loc
 function localDate(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return `${y}-${m}-${day}`}
 function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:2})}
 function safeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00');return !Number.isNaN(d.getTime())&&localDate(d)===s}
+function validDate(s) {if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;const [year, month, day] = s.split('-').map(Number);const d = new Date(Date.UTC(year, month - 1, day));return d.getUTCFullYear() === year &&d.getUTCMonth() === month - 1 &&d.getUTCDate() === day;}
 function totals(){const income=entries.filter(x=>x.type==='in').reduce((a,x)=>a+x.amount,0),spent=entries.filter(x=>x.type==='out').reduce((a,x)=>a+x.amount,0);return {income,spent,balance:income-spent}}
 function render(){const t=totals();$('totalIn').textContent=money(t.income);$('totalOut').textContent=money(t.spent);$('balance').textContent=money(t.balance);$('heroBalance').textContent=Number(t.balance).toLocaleString('en-IN',{maximumFractionDigits:2});renderGoal(t);renderChart(t);renderAlerts(t);renderHistory()}
 function renderGoal(t){if(!goal){$('goalLabel').textContent='Your savings journey';$('goalPercent').textContent='0%';$('goalBar').style.width='0%';$('goalSaved').textContent=money(Math.max(0,t.balance))+' saved';$('goalTarget').textContent='Set a target';$('goalMessage').textContent='Set a goal and start building your savings habit.';return}
